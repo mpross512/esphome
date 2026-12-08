@@ -581,7 +581,7 @@ async def to_code(config: ConfigType) -> None:
     esp32.add_idf_component(
         name="sendspin/sendspin-cpp",
         repo="https://github.com/mpross512/sendspin-cpp.git",
-        ref="603b7f87024e6ad5cda088795a4102c303576fc1",
+        ref="aebebef44e0adf3b8ba91428d93b20546fdb5c63",
     )
     # esp_websocket_client links esp_tls even for ws:// connections.
     esp32.request_tls()
