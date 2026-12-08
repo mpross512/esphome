@@ -51,6 +51,7 @@ CONF_DISPLAY_OFFSET = "display_offset"
 CONF_SENDSPIN_ID = "sendspin_id"
 
 CONF_FIRMWARE_VERSION = "firmware_version"
+CONF_CAPTURE_BUFFER = "capture_buffer"
 
 # An empty device information string would be sent to the server as an empty value rather than
 # falling back, so reject it instead of silently substituting the fallback. The 127 byte cap keeps
@@ -346,6 +347,17 @@ SOURCE_SCHEMA = cv.All(
                 max_channels=2,
             ),
             cv.Optional(CONF_CODEC): cv.enum(SOURCE_CODECS, lower=True),
+            # Audio held while the network stalls. The buffer is allocated in internal RAM
+            # on boards without PSRAM, where the library's 500 ms default can be too large.
+            cv.Optional(
+                CONF_CAPTURE_BUFFER, default="500ms"
+            ): cv.All(
+                cv.positive_time_period_milliseconds,
+                cv.Range(
+                    min=cv.TimePeriod(milliseconds=20),
+                    max=cv.TimePeriod(milliseconds=5000),
+                ),
+            ),
             cv.Optional(CONF_TASK_STACK_IN_PSRAM): psram.validate_task_stack_in_psram,
             cv.Optional(CONF_ON_STREAMING_STARTED): automation.validate_automation({}),
             cv.Optional(CONF_ON_STREAMING_STOPPED): automation.validate_automation({}),
@@ -701,6 +713,10 @@ async def to_code(config: ConfigType) -> None:
                 cg.StructInitializer(
                     SourceRoleConfig,
                     ("sample_rate", data.source_sample_rate),
+                    (
+                        "capture_buffer_ms",
+                        source[CONF_CAPTURE_BUFFER].total_milliseconds,
+                    ),
                     ("codec", source.get(CONF_CODEC)),
                     ("channels", len(source[CONF_MICROPHONE][CONF_CHANNELS])),
                     ("bit_depth", source[CONF_MICROPHONE][CONF_BITS_PER_SAMPLE]),

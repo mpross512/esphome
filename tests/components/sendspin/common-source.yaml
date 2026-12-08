@@ -19,6 +19,7 @@ sendspin:
       bits_per_sample: 16
       gain_factor: 2
     codec: flac
+    capture_buffer: 250ms
     task_stack_in_psram: true
     on_streaming_started:
       then:
