@@ -577,7 +577,12 @@ async def to_code(config: ConfigType) -> None:
     await automation.build_callback_automations(var, config, _CALLBACK_AUTOMATIONS)
 
     # sendspin-cpp library
-    esp32.add_idf_component(name="sendspin/sendspin-cpp", ref="0.10.0")
+    # TEST ONLY: sendspin-cpp with the fallible thread start (esphome/esphome#23808)
+    esp32.add_idf_component(
+        name="sendspin/sendspin-cpp",
+        repo="https://github.com/mpross512/sendspin-cpp.git",
+        ref="603b7f87024e6ad5cda088795a4102c303576fc1",
+    )
     # esp_websocket_client links esp_tls even for ws:// connections.
     esp32.request_tls()
 
